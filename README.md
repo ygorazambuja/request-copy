@@ -10,7 +10,15 @@ Extensão do Chrome que adiciona a aba **Request Copy** no DevTools. Ela lista t
 2. **Carregar sem compactação** → selecione esta pasta.
 3. Feche e reabra o DevTools.
 
-Depois de alterar o código: clique em **↻** no card da extensão e reabra o DevTools.
+Depois de alterar o código: clique em **↻** no card da extensão e reabra o DevTools. Não precisa gerar zip para uso próprio.
+
+## Gerar zip (para compartilhar)
+
+```powershell
+.\build.ps1
+```
+
+Gera `dist/request-copy-<versão>.zip`. Quem receber descompacta e usa **Carregar sem compactação** (ou arrasta a pasta para `chrome://extensions` com o Modo do desenvolvedor ligado).
 
 ## Limites
 
