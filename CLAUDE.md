@@ -1,0 +1,3 @@
+- Arquivo novo usado pela extensão: adicione à allowlist em `build.ps1`, senão fica fora do zip.
+- `panel.html` carrega `format.js` antes de `panel.js`; `panel.js` usa as funções dele como globais.
+- Ver o painel sem o navegador: `node dev/demo.js` gera `dist/demo.html` (chrome.devtools simulado + requests de exemplo) para abrir ou tirar screenshot.

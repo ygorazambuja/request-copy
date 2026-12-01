@@ -1,10 +1,12 @@
-# Gera dist/request-copy-<versão>.zip com só os arquivos que a extensão usa.
+# Gera dist/request-copy-<versão>.zip com os arquivos que a extensão carrega.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $version = (Get-Content "$root\manifest.json" -Raw | ConvertFrom-Json).version
 $out = "$root\dist\request-copy-$version.zip"
 
+# Allowlist: um arquivo novo usado pela extensão precisa entrar aqui.
+$files = 'manifest.json', 'devtools.html', 'devtools.js', 'panel.html', 'panel.js', 'format.js' | ForEach-Object { Join-Path $root $_ }
+
 New-Item -ItemType Directory -Force "$root\dist" | Out-Null
-$files = Get-ChildItem $root -Exclude dist, assets, README.md, build.ps1, .gitignore, *.test.js
-Compress-Archive -Path $files.FullName -DestinationPath $out -Force
+Compress-Archive -Path $files -DestinationPath $out -Force
 Write-Host "Gerado: $out"
