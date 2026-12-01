@@ -12,3 +12,5 @@ jobs:
       - run: node --test
       - run: for f in *.js dev/*.js; do node --check "$f"; done
       - run: node dev/demo.js
+      - run: ./build.ps1
+        shell: pwsh

@@ -1,12 +1,24 @@
 # Gera dist/request-copy-<versão>.zip com os arquivos que a extensão carrega.
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = $PSScriptRoot
 $version = (Get-Content "$root\manifest.json" -Raw | ConvertFrom-Json).version
-$out = "$root\dist\request-copy-$version.zip"
+$out = Join-Path $root "dist/request-copy-$version.zip"
 
-# Allowlist: um arquivo novo usado pela extensão precisa entrar aqui.
-$files = 'manifest.json', 'devtools.html', 'devtools.js', 'panel.html', 'panel.js', 'format.js' | ForEach-Object { Join-Path $root $_ }
+New-Item -ItemType Directory -Force (Join-Path $root 'dist') | Out-Null
+if (Test-Path $out) { Remove-Item $out }
 
-New-Item -ItemType Directory -Force "$root\dist" | Out-Null
-Compress-Archive -Path $files -DestinationPath $out -Force
+# files.txt é a allowlist do zip (build.test.js confere que nada usado ficou de fora).
+# ZipFile em vez de Compress-Archive: o do PowerShell 5.1 grava caminhos com "\", que quebram fora do Windows.
+$zip = [IO.Compression.ZipFile]::Open($out, 'Create')
+try {
+  foreach ($entry in Get-Content (Join-Path $root 'files.txt') | Where-Object { $_ }) {
+    $path = Join-Path $root $entry
+    $items = if (Test-Path $path -PathType Container) { Get-ChildItem $path -Recurse -File } else { Get-Item $path }
+    foreach ($f in $items) {
+      $name = $f.FullName.Substring($root.Length + 1).Replace('\', '/')
+      [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $name) | Out-Null
+    }
+  }
+} finally { $zip.Dispose() }
 Write-Host "Gerado: $out"

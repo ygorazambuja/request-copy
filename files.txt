@@ -1,0 +1,7 @@
+manifest.json
+devtools.html
+devtools.js
+panel.html
+panel.js
+format.js
+icons
