@@ -2,7 +2,19 @@
 
 # request-copy
 
-Extensão do Chrome que adiciona a aba **Request Copy** no DevTools. Ela lista todos os requests da página; botão direito em um request copia método, URL, status, o que foi enviado e o que foi recebido (JSON formatado).
+Extensão do Chrome que adiciona a aba **Request Copy** no DevTools. Ela lista os requests da página com método, status, tipo, tempo e tamanho.
+
+- **Clique** num request: abre os detalhes (URL, enviado, recebido).
+- **Botão direito**: copia no formato escolhido (Texto ou JSON).
+- **Copiar visíveis**: copia todos os requests que passam nos filtros.
+- **Filtros**: URL, método, tipo (Fetch/XHR por padrão), status. Filtros e formato ficam salvos.
+- **Preservar log**: mantém a lista ao navegar; desligado, ela limpa como a aba Network.
+
+## Testes
+
+```powershell
+node --test
+```
 
 ## Instalar
 
