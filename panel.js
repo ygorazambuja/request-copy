@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const records = [];
 let selected = null;
+const marked = new Set(); // rows picked with Ctrl+click; survive filter changes so a flow can be collected across filters
 const PREFS = 'request-copy-prefs';
 const KNOWN_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
@@ -30,7 +31,7 @@ function copy(text, msg) {
   toast(msg);
 }
 
-const fmtLabel = f => (f === 'json' ? 'JSON' : 'texto');
+const fmtLabel = f => ({ json: 'JSON', compact: 'compacto' }[f] || 'texto');
 const copyOne = (r, fmt = format()) => copy(exportAs([r], fmt), `Copiado como ${fmtLabel(fmt)}`);
 
 function cell(text, cls) {
@@ -58,6 +59,7 @@ function row(r) {
   const tr = document.createElement('tr');
   tr.tabIndex = 0;
   if (r === selected) tr.className = 'selected';
+  if (marked.has(r)) tr.classList.add('marked');
 
   const badge = document.createElement('span');
   badge.className = `badge m-${KNOWN_METHODS.includes(r.method) ? r.method : 'other'}`;
@@ -73,8 +75,11 @@ function row(r) {
     cell(fmtTime(r.time), 'num'),
     cell(fmtSize(r.size), 'num'),
   );
-  tr.onclick = () => select(r, tr);
-  tr.onkeydown = e => { if (e.key === 'Enter') select(r, tr); };
+  tr.onclick = e => (e.ctrlKey || e.metaKey ? toggleMark(r, tr) : select(r, tr));
+  tr.onkeydown = e => {
+    if (e.key === 'Enter') select(r, tr);
+    if (e.key === ' ') { e.preventDefault(); toggleMark(r, tr); }
+  };
   tr.oncontextmenu = e => {
     e.preventDefault();
     select(r, tr);
@@ -98,6 +103,22 @@ function select(r, tr) {
   $('d-res').textContent = pretty(r.responseBody);
 }
 
+function updateMarks() {
+  $('copyAll').textContent = marked.size ? `Copiar marcados (${marked.size})` : 'Copiar visíveis';
+}
+
+function toggleMark(r, tr) {
+  if (!marked.delete(r)) marked.add(r);
+  tr.classList.toggle('marked', marked.has(r));
+  updateMarks();
+}
+
+function clearMarks() {
+  marked.clear();
+  document.querySelectorAll('tr.marked').forEach(el => el.classList.remove('marked'));
+  updateMarks();
+}
+
 function closeDetail() {
   selected = null;
   $('detail').hidden = true;
@@ -118,6 +139,7 @@ function render() {
 
 function clearAll() {
   records.length = 0;
+  clearMarks();
   closeDetail();
   render();
 }
@@ -148,14 +170,17 @@ function loadPrefs() {
 
 document.querySelector('.toolbar').addEventListener('input', () => { savePrefs(); render(); });
 $('copyAll').onclick = () => {
-  const list = visible();
+  const list = marked.size ? records.filter(r => marked.has(r)) : visible();
   if (!list.length) return toast('Nada para copiar');
   copy(exportAs(list, format()), `${list.length} request(s) copiados como ${fmtLabel(format())}`);
 };
 $('clear').onclick = clearAll;
 $('close').onclick = closeDetail;
 document.querySelectorAll('[data-fmt]').forEach(b => { b.onclick = () => selected && copyOne(selected, b.dataset.fmt); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('detail').hidden) clearMarks(); else closeDetail();
+});
 chrome.devtools.network.onNavigated.addListener(() => { if (!$('preserve').checked) clearAll(); });
 
 loadPrefs();

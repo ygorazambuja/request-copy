@@ -47,6 +47,8 @@
   th, td { padding: 4px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   tbody tr { cursor: pointer; }
   tbody tr:hover { background: var(--hover); }
+  tbody tr.marked { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  tbody tr.marked td:first-child { box-shadow: inset 3px 0 var(--accent); }
   tbody tr.selected { background: var(--sel); }
   tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   tbody tr.flash { animation: flash .6s; }
@@ -100,8 +102,9 @@
   <div class="seg" role="radiogroup" aria-label="Formato de exportação">
     <label><input type="radio" name="fmt" value="text" checked>Texto</label>
     <label><input type="radio" name="fmt" value="json">JSON</label>
+    <label title="JSON enxuto para colar em agentes de IA: listas e textos longos cortados, segredos mascarados"><input type="radio" name="fmt" value="compact">Compacto</label>
   </div>
-  <button id="copyAll" class="primary">Copiar visíveis</button>
+  <button id="copyAll" class="primary" title="Ctrl+clique (ou Espaço) marca requests para copiar só eles · Esc desmarca">Copiar visíveis</button>
   <span class="sep"></span>
   <label class="check"><input type="checkbox" id="preserve">Preservar log</label>
   <button id="clear">Limpar</button>
@@ -117,13 +120,14 @@
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <p id="empty">Nenhum request. Recarregue a página (F5) ou ajuste os filtros.<br>Clique para ver detalhes · botão direito copia no formato escolhido.</p>
+    <p id="empty">Nenhum request. Recarregue a página (F5) ou ajuste os filtros.<br>Clique para ver detalhes · botão direito copia no formato escolhido · Ctrl+clique marca vários.</p>
   </div>
   <aside id="detail" hidden>
     <div class="detail-head">
       <span id="d-title"></span>
-      <button data-fmt="text">Copiar texto</button>
-      <button data-fmt="json">Copiar JSON</button>
+      <button data-fmt="text" title="Copiar como texto">Texto</button>
+      <button data-fmt="json" title="Copiar como JSON">JSON</button>
+      <button data-fmt="compact" title="Copiar como JSON compacto">Compacto</button>
       <button id="close" aria-label="Fechar detalhes">✕</button>
     </div>
     <div class="detail-body">
