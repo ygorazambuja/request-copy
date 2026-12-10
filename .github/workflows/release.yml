@@ -1,0 +1,26 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+      - name: Tag precisa bater com a versão do manifest
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./manifest.json').version")"
+      - run: ./build.ps1
+        shell: pwsh
+      # Nome fixo para o link releases/latest/download/request-copy.zip do README.
+      - run: cp dist/request-copy-*.zip request-copy.zip
+      - run: gh release create "$GITHUB_REF_NAME" request-copy.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -10,17 +10,28 @@ Extensão do Chrome que adiciona a aba **Request Copy** no DevTools. Ela lista o
 - **Filtros**: URL, método, tipo (Fetch/XHR por padrão), status. Filtros e formato ficam salvos.
 - **Preservar log**: mantém a lista ao navegar; desligado, ela limpa como a aba Network.
 
+[![Baixar a última versão](https://img.shields.io/github/v/release/ygorazambuja/request-copy?label=Baixar%20zip&style=for-the-badge)](https://github.com/ygorazambuja/request-copy/releases/latest/download/request-copy.zip)
+
+## Instalar
+
+1. Baixe o zip pelo botão acima e descompacte numa pasta que vai ficar (o navegador carrega a extensão dela).
+2. `chrome://extensions` (ou `brave://extensions`) → ative **Modo do desenvolvedor**.
+3. **Carregar sem compactação** → selecione a pasta descompactada.
+4. Feche e reabra o DevTools.
+
+Para atualizar: baixe o zip novo, substitua o conteúdo da pasta e clique em **↻** no card da extensão.
+
+Fora da Chrome Web Store o navegador não instala extensão direto por link, por isso o botão baixa o zip.
+
 ## Testes
 
 ```powershell
 node --test
 ```
 
-## Instalar
+## Desenvolvimento
 
-1. `chrome://extensions` → ative **Modo do desenvolvedor**.
-2. **Carregar sem compactação** → selecione esta pasta.
-3. Feche e reabra o DevTools.
+Use **Carregar sem compactação** apontando para esta pasta do repositório.
 
 Depois de alterar o código: clique em **↻** no card da extensão e reabra o DevTools. Não precisa gerar zip para uso próprio.
 
@@ -31,6 +42,16 @@ Depois de alterar o código: clique em **↻** no card da extensão e reabra o D
 ```
 
 Gera `dist/request-copy-<versão>.zip`. Quem receber descompacta e usa **Carregar sem compactação** (ou arrasta a pasta para `chrome://extensions` com o Modo do desenvolvedor ligado).
+
+## Publicar release
+
+Suba `version` no `manifest.json`, commite e crie a tag com a mesma versão:
+
+```powershell
+git tag v1.2; git push origin v1.2
+```
+
+O workflow `release` roda os testes, gera o zip e publica a release com `request-copy.zip` anexado.
 
 ## Limites
 
